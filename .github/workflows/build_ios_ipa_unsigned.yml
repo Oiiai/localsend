@@ -1,0 +1,77 @@
+name: Build iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.41.9"
+
+jobs:
+  build_ipa:
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Show Xcode version
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Setup Rust for iOS
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup target add --toolchain 1.97.1 aarch64-apple-ios aarch64-apple-ios-sim
+          rustc --version
+          cargo --version
+
+      - name: Show tool versions
+        run: |
+          flutter --version
+          pod --version
+
+      - name: Install Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Install CocoaPods dependencies
+        working-directory: app/ios
+        run: pod install
+
+      - name: Build iOS release without codesigning
+        working-directory: app
+        run: flutter build ios --release --no-codesign
+
+      - name: Package unsigned IPA
+        working-directory: app
+        run: |
+          set -euo pipefail
+          APP_PATH="build/ios/iphoneos/Runner.app"
+          test -d "$APP_PATH"
+          rm -rf build/ios/Payload build/ios/localsend-unsigned.ipa
+          mkdir -p build/ios/Payload
+          cp -R "$APP_PATH" build/ios/Payload/Runner.app
+          (cd build/ios && zip -qr -y localsend-unsigned.ipa Payload)
+          ls -lh build/ios/localsend-unsigned.ipa
+          shasum -a 256 build/ios/localsend-unsigned.ipa
+          unzip -l build/ios/localsend-unsigned.ipa | head -20
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v6
+        with:
+          name: localsend-ios-unsigned-ipa
+          path: app/build/ios/localsend-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
