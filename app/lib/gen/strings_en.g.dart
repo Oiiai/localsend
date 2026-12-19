@@ -1070,6 +1070,18 @@ class Translations$settingsTab$general$en {
 
   late final Translations$settingsTab$general$colorOptions$en colorOptions = Translations$settingsTab$general$colorOptions$en.internal(_root);
 
+  /// en: 'Preset color'
+  String get presetColor => 'Preset color';
+
+  /// en: 'Color palette'
+  String get schemeVariant => 'Color palette';
+
+  /// en: 'Dynamic color'
+  String get dynamicColor => 'Dynamic color';
+
+  /// en: 'Not supported on this device'
+  String get dynamicColorUnavailable => 'Not supported on this device';
+
   /// en: 'Language'
   String get language => 'Language';
 

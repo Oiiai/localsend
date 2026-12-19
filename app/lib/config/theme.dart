@@ -10,13 +10,48 @@ import 'package:yaru/yaru.dart' as yaru;
 
 final _borderRadius = BorderRadius.circular(5);
 
-ThemeData getTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors, {required bool isTv}) {
-  final theme = colorMode == ColorMode.yaru ? _getYaruTheme(brightness) : _getLocalSendTheme(colorMode, customColor, brightness, dynamicColors);
+ThemeData getTheme(
+  ColorMode colorMode,
+  Color customColor,
+  Brightness brightness,
+  DynamicColors? dynamicColors, {
+  required bool isTv,
+  bool dynamicColor = true,
+  PresetColor? presetColor,
+  SchemeVariant schemeVariant = SchemeVariant.tonalSpot,
+}) {
+  final theme = colorMode == ColorMode.yaru
+      ? _getYaruTheme(brightness)
+      : _getLocalSendTheme(
+          colorMode,
+          customColor,
+          brightness,
+          dynamicColors,
+          dynamicColor: dynamicColor,
+          presetColor: presetColor,
+          schemeVariant: schemeVariant,
+        );
   return isTv ? _withFocusRing(theme) : theme;
 }
 
-ThemeData _getLocalSendTheme(ColorMode colorMode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final colorScheme = _determineColorScheme(colorMode, customColor, brightness, dynamicColors);
+ThemeData _getLocalSendTheme(
+  ColorMode colorMode,
+  Color customColor,
+  Brightness brightness,
+  DynamicColors? dynamicColors, {
+  required bool dynamicColor,
+  required PresetColor? presetColor,
+  required SchemeVariant schemeVariant,
+}) {
+  final colorScheme = _determineColorScheme(
+    colorMode,
+    customColor,
+    brightness,
+    dynamicColors,
+    dynamicColor: dynamicColor,
+    presetColor: presetColor,
+    schemeVariant: schemeVariant,
+  );
 
   final lightInputBorder = OutlineInputBorder(
     borderSide: BorderSide(color: colorScheme.secondaryContainer),
@@ -166,26 +201,63 @@ ThemeData _withFocusRing(ThemeData theme) {
   );
 }
 
-ColorScheme _determineColorScheme(ColorMode mode, Color customColor, Brightness brightness, DynamicColors? dynamicColors) {
-  final defaultColorScheme = ColorScheme.fromSeed(
-    seedColor: Colors.teal,
-    brightness: brightness,
+ColorScheme _determineColorScheme(
+  ColorMode mode,
+  Color customColor,
+  Brightness brightness,
+  DynamicColors? dynamicColors, {
+  required bool dynamicColor,
+  required PresetColor? presetColor,
+  required SchemeVariant schemeVariant,
+}) {
+  final variant = schemeVariant.variant;
+  // Named preset is the app-level fallback seed; without one, the custom picker color is used.
+  final fallbackSeed = presetColor?.seedColor ?? customColor;
+
+  ColorScheme seeded(Brightness b) => ColorScheme.fromSeed(
+    seedColor: fallbackSeed,
+    brightness: b,
+    dynamicSchemeVariant: variant,
   );
 
-  final colorScheme = switch (mode) {
-    ColorMode.system => brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark,
-    ColorMode.localsend => null,
-    ColorMode.oled => (dynamicColors?.dark ?? defaultColorScheme).copyWith(
-      surface: Colors.black,
-    ),
-    ColorMode.yaru => throw 'Should reach here',
-    ColorMode.custom => ColorScheme.fromSeed(
-      seedColor: customColor,
-      brightness: brightness,
-    ),
-  };
-
-  return colorScheme ?? defaultColorScheme;
+  switch (mode) {
+    case ColorMode.system:
+      // System dynamic color wins while supported and enabled; disabling `dynamicColor` falls back to the preset seed.
+      if (dynamicColor) {
+        final dynamicScheme = brightness == Brightness.light ? dynamicColors?.light : dynamicColors?.dark;
+        if (dynamicScheme != null) {
+          return dynamicScheme;
+        }
+      }
+      return seeded(brightness);
+    case ColorMode.localsend:
+      return ColorScheme.fromSeed(
+        seedColor: Colors.teal,
+        dynamicSchemeVariant: variant,
+        brightness: brightness,
+      );
+    case ColorMode.oled:
+      final ColorScheme base;
+      if (dynamicColor && dynamicColors != null) {
+        base = dynamicColors.dark;
+      } else {
+        base = ColorScheme.fromSeed(
+          seedColor: fallbackSeed,
+          dynamicSchemeVariant: variant,
+          brightness: Brightness.dark,
+        );
+      }
+      // Pure black background stays independent of dynamic/preset colors.
+      return base.copyWith(surface: Colors.black);
+    case ColorMode.yaru:
+      throw 'Should reach here';
+    case ColorMode.custom:
+      return ColorScheme.fromSeed(
+        seedColor: customColor,
+        brightness: brightness,
+        dynamicSchemeVariant: variant,
+      );
+  }
 }
 
 ThemeData _getYaruTheme(Brightness brightness) {

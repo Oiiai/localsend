@@ -54,8 +54,17 @@ class LocalSendApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ref = context.ref;
-    final (themeMode, colorMode, customColor) = ref.watch(
-      settingsProvider.select((settings) => (settings.theme, settings.colorMode, settings.customColor)),
+    final (themeMode, colorMode, customColor, dynamicColor, presetColor, schemeVariant) = ref.watch(
+      settingsProvider.select(
+        (settings) => (
+          settings.theme,
+          settings.colorMode,
+          settings.customColor,
+          settings.dynamicColor,
+          settings.presetColor,
+          settings.schemeVariant,
+        ),
+      ),
     );
     final dynamicColors = ref.watch(dynamicColorsProvider);
     final isTv = ref.watch(tvProvider);
@@ -92,8 +101,26 @@ class LocalSendApp extends StatelessWidget {
               supportedLocales: AppLocaleUtils.supportedLocales,
               localizationsDelegates: GlobalMaterialLocalizations.delegates,
               debugShowCheckedModeBanner: false,
-              theme: getTheme(colorMode, customColor, Brightness.light, dynamicColors, isTv: isTv),
-              darkTheme: getTheme(colorMode, customColor, Brightness.dark, dynamicColors, isTv: isTv),
+              theme: getTheme(
+                colorMode,
+                customColor,
+                Brightness.light,
+                dynamicColors,
+                isTv: isTv,
+                dynamicColor: dynamicColor,
+                presetColor: presetColor,
+                schemeVariant: schemeVariant,
+              ),
+              darkTheme: getTheme(
+                colorMode,
+                customColor,
+                Brightness.dark,
+                dynamicColors,
+                isTv: isTv,
+                dynamicColor: dynamicColor,
+                presetColor: presetColor,
+                schemeVariant: schemeVariant,
+              ),
               themeMode: colorMode == ColorMode.oled ? ThemeMode.dark : themeMode,
               builder: (context, child) => WindowBrightnessWatcher(child: TvTextFieldShortcuts(child: child!)),
               navigatorKey: context.read(navigationProvider).key,

@@ -19,6 +19,7 @@ import 'package:localsend_app/util/native/device_info_helper.dart';
 import 'package:localsend_app/util/native/macos_channel.dart';
 import 'package:localsend_app/util/native/pick_directory_path.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
+import 'package:localsend_app/util/ui/dynamic_colors.dart';
 import 'package:localsend_app/widget/custom_dropdown_button.dart';
 import 'package:localsend_app/widget/dialogs/encryption_disabled_notice.dart';
 import 'package:localsend_app/widget/dialogs/pin_dialog.dart';
@@ -45,6 +46,7 @@ class SettingsTab extends StatelessWidget {
       provider: (ref) => settingsTabControllerProvider,
       builder: (context, vm) {
         final ref = context.ref;
+        final supportsDynamicColors = ref.watch(dynamicColorsProvider) != null;
         return ResponsiveListView(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 40),
           children: [
@@ -83,6 +85,38 @@ class SettingsTab extends StatelessWidget {
                     }).toList(),
                     onChanged: (colorMode) => vm.onChangeColorMode(context, colorMode),
                   ),
+                ),
+                _PresetColorEntry(
+                  selected: vm.settings.presetColor,
+                  onSelected: (preset) async {
+                    await ref.notifier(settingsProvider).setPresetColor(preset);
+                  },
+                ),
+                _SettingsEntry(
+                  label: t.settingsTab.general.schemeVariant,
+                  child: CustomDropdownButton<SchemeVariant>(
+                    value: vm.settings.schemeVariant,
+                    items: SchemeVariant.values.map((variant) {
+                      return DropdownMenuItem(
+                        value: variant,
+                        alignment: Alignment.center,
+                        child: Text(variant.label, overflow: TextOverflow.ellipsis),
+                      );
+                    }).toList(),
+                    onChanged: (variant) async {
+                      await ref.notifier(settingsProvider).setSchemeVariant(variant);
+                    },
+                  ),
+                ),
+                _BooleanEntry(
+                  label: t.settingsTab.general.dynamicColor,
+                  value: vm.settings.dynamicColor,
+                  description: supportsDynamicColors ? null : t.settingsTab.general.dynamicColorUnavailable,
+                  onChanged: supportsDynamicColors
+                      ? (b) async {
+                          await ref.notifier(settingsProvider).setDynamicColor(b);
+                        }
+                      : null,
                 ),
                 _ButtonEntry(
                   label: t.settingsTab.general.language,
@@ -659,6 +693,45 @@ class _SettingsEntry extends StatelessWidget {
           SizedBox(
             width: 150,
             child: child,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shows the named preset seed colors (Piliplus `presetColor`) as selectable chips.
+class _PresetColorEntry extends StatelessWidget {
+  final PresetColor? selected;
+  final ValueChanged<PresetColor> onSelected;
+
+  const _PresetColorEntry({
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(t.settingsTab.general.presetColor),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final preset in PresetColor.values)
+                ChoiceChip(
+                  label: Text(preset.label),
+                  avatar: CircleAvatar(backgroundColor: preset.seedColor, radius: 8),
+                  selected: selected == preset,
+                  showCheckmark: false,
+                  onSelected: (_) => onSelected(preset),
+                ),
+            ],
           ),
         ],
       ),

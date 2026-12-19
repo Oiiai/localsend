@@ -100,6 +100,10 @@
         "oled": "OLED",
         "custom": "Custom"
       },
+      "presetColor": "Preset color",
+      "schemeVariant": "Color palette",
+      "dynamicColor": "Dynamic color",
+      "dynamicColorUnavailable": "Not supported on this device",
       "language": "Language",
       "languageOptions": {
         "system": "System"

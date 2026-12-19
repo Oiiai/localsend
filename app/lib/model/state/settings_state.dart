@@ -14,6 +14,9 @@ class SettingsState with SettingsStateMappable {
   final ThemeMode theme;
   final ColorMode colorMode;
   final Color customColor; // seed color for ColorMode.custom
+  final bool dynamicColor; // Piliplus: dynamicColor (Material You toggle)
+  final PresetColor? presetColor; // Piliplus: presetColor, null = custom picker / default
+  final SchemeVariant schemeVariant; // Piliplus: schemeVariant
   final AppLocale? locale;
   final int port;
   final List<String>? networkWhitelist; // null = disabled
@@ -47,6 +50,9 @@ class SettingsState with SettingsStateMappable {
     required this.theme,
     required this.colorMode,
     required this.customColor,
+    required this.dynamicColor,
+    required this.presetColor,
+    required this.schemeVariant,
     required this.locale,
     required this.port,
     required this.networkWhitelist,

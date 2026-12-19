@@ -53,6 +53,9 @@ class SettingsService extends PureNotifier<SettingsState> {
     theme: _persistence.getTheme(),
     colorMode: _persistence.getColorMode(),
     customColor: _persistence.getCustomColor(),
+    dynamicColor: _persistence.getDynamicColor(),
+    presetColor: _persistence.getPresetColor(),
+    schemeVariant: _persistence.getSchemeVariant(),
     locale: _persistence.getLocale(),
     port: _persistence.getPort(),
     networkWhitelist: _persistence.getNetworkWhitelist(),
@@ -104,8 +107,37 @@ class SettingsService extends PureNotifier<SettingsState> {
 
   Future<void> setCustomColor(Color color) async {
     await _persistence.setCustomColor(color);
+    // Picking an arbitrary color means the named preset is no longer active.
+    await _persistence.setPresetColor(null);
     state = state.copyWith(
       customColor: color,
+      presetColor: null,
+    );
+  }
+
+  /// Applies a named preset: switches to [ColorMode.custom] and uses the preset seed color.
+  Future<void> setPresetColor(PresetColor preset) async {
+    await _persistence.setPresetColor(preset);
+    await _persistence.setCustomColor(preset.seedColor);
+    await _persistence.setColorMode(ColorMode.custom);
+    state = state.copyWith(
+      presetColor: preset,
+      customColor: preset.seedColor,
+      colorMode: ColorMode.custom,
+    );
+  }
+
+  Future<void> setDynamicColor(bool enabled) async {
+    await _persistence.setDynamicColor(enabled);
+    state = state.copyWith(
+      dynamicColor: enabled,
+    );
+  }
+
+  Future<void> setSchemeVariant(SchemeVariant variant) async {
+    await _persistence.setSchemeVariant(variant);
+    state = state.copyWith(
+      schemeVariant: variant,
     );
   }
 

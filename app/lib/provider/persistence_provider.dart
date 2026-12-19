@@ -69,9 +69,12 @@ const _alwaysOnTop = 'ls_always_on_top';
 // Settings
 const _showToken = 'ls_show_token';
 const _aliasKey = 'ls_alias';
-const _themeKey = 'ls_theme'; // now called brightness
-const _colorKey = 'ls_color';
+const _themeKey = 'ls_theme'; // now called brightness (Piliplus: themeMode)
+const _colorKey = 'ls_color'; // ColorMode; `oled` corresponds to Piliplus isPureBlackTheme
 const _customColorKey = 'ls_custom_color'; // RRGGBB hex, used by ColorMode.custom
+const _dynamicColorKey = 'ls_dynamic_color'; // Material You toggle (Piliplus: dynamicColor)
+const _presetColorKey = 'ls_preset_color'; // PresetColor name (Piliplus: presetColor), null = custom picker / default
+const _schemeVariantKey = 'ls_scheme_variant'; // SchemeVariant name (Piliplus: schemeVariant)
 const _localeKey = 'ls_locale';
 const _portKey = 'ls_port';
 const _networkWhitelistKey = 'ls_network_whitelist';
@@ -322,6 +325,42 @@ class PersistenceService {
 
   Future<void> setCustomColor(Color color) async {
     await _prefs.setString(_customColorKey, color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2));
+  }
+
+  bool getDynamicColor() {
+    return _prefs.getBool(_dynamicColorKey) ?? true;
+  }
+
+  Future<void> setDynamicColor(bool enabled) async {
+    await _prefs.setBool(_dynamicColorKey, enabled);
+  }
+
+  PresetColor? getPresetColor() {
+    final value = _prefs.getString(_presetColorKey);
+    if (value == null) {
+      return null;
+    }
+    return PresetColor.values.firstWhereOrNull((preset) => preset.name == value);
+  }
+
+  Future<void> setPresetColor(PresetColor? preset) async {
+    if (preset == null) {
+      await _prefs.remove(_presetColorKey);
+    } else {
+      await _prefs.setString(_presetColorKey, preset.name);
+    }
+  }
+
+  SchemeVariant getSchemeVariant() {
+    final value = _prefs.getString(_schemeVariantKey);
+    if (value == null) {
+      return SchemeVariant.tonalSpot;
+    }
+    return SchemeVariant.values.firstWhereOrNull((variant) => variant.name == value) ?? SchemeVariant.tonalSpot;
+  }
+
+  Future<void> setSchemeVariant(SchemeVariant variant) async {
+    await _prefs.setString(_schemeVariantKey, variant.name);
   }
 
   AppLocale? getLocale() {

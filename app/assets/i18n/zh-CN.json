@@ -100,6 +100,10 @@
         "oled": "OLED",
         "custom": "自定义"
       },
+      "presetColor": "预设主题色",
+      "schemeVariant": "调色板风格",
+      "dynamicColor": "动态取色",
+      "dynamicColorUnavailable": "当前设备不支持",
       "language": "语言",
       "languageOptions": {
         "system": "跟随系统"

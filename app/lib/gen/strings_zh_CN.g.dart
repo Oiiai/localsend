@@ -942,6 +942,14 @@ class Translations$settingsTab$general$zh_CN extends Translations$settingsTab$ge
   @override
   late final Translations$settingsTab$general$colorOptions$zh_CN colorOptions = Translations$settingsTab$general$colorOptions$zh_CN.internal(_root);
   @override
+  String get presetColor => '预设主题色';
+  @override
+  String get schemeVariant => '调色板风格';
+  @override
+  String get dynamicColor => '动态取色';
+  @override
+  String get dynamicColorUnavailable => '当前设备不支持';
+  @override
   String get language => '语言';
   @override
   late final Translations$settingsTab$general$languageOptions$zh_CN languageOptions = Translations$settingsTab$general$languageOptions$zh_CN.internal(
